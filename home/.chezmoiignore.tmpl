@@ -23,3 +23,10 @@ Library/LaunchAgents/com.keane.brew-upgrade.plist
 {{ if eq .instance.user_aws_profile "none" }}
 .aws
 {{ end }}
+
+{{/* files of unselected overlays: the overlay name appears in the file name */}}
+{{ range $overlay := includeTemplate "overlay-names" . | fromJson }}
+{{   if not (has $overlay ($.instance.overlays | default list)) }}
+**/*{{ $overlay }}*
+{{   end }}
+{{ end }}

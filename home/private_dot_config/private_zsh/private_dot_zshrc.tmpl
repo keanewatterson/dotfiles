@@ -464,23 +464,12 @@ export path=($path ${HOME}/.cargo/bin)
 {{- end }}
 
 
-# -- instance-options.toml
-{{- $instance := index . "instance" | default dict -}}
-{{- $options := index $instance "options"   | default dict -}}
-
-{{- if and $options (hasKey $options "include-zshrc") -}}
-  {{- $include := index $options "include-zshrc" -}}
-  {{- range $section := $include -}}
-    {{- $block := index $options $section -}}
-    {{- if $block -}}
-      {{- range $line := $block }}
-{{ $line }}
-      {{- end }}
-    {{- end -}}
-  {{- end -}}
-{{- else }}
-# -- none
-{{- end }}
+# -- overlays
+# ${ZDOTDIR}/conf.d/<overlay>.zsh
+for _overlay_rc in "${ZDOTDIR}"/conf.d/*.zsh(N); do
+  source "${_overlay_rc}"
+done
+unset _overlay_rc
 
 
 # output detailed profiling

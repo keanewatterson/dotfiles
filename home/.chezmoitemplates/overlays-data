@@ -1,0 +1,16 @@
+{{- /* merged data of the selected overlays, as json: lists append, maps merge, later overlays win */ -}}
+{{- $data := dict "brew" list "cask" list "omp_gcp_projects" dict -}}
+{{- range $overlay := .instance.overlays | default list -}}
+{{-   $layer := include (printf ".overlays/%s.toml.age" $overlay) | decrypt | fromToml -}}
+{{-   range $key, $value := $layer -}}
+{{-     $current := index $data $key -}}
+{{-     if kindIs "slice" $value -}}
+{{-       $_ := set $data $key (concat ($current | default list) $value) -}}
+{{-     else if kindIs "map" $value -}}
+{{-       $_ := set $data $key (mergeOverwrite (dict) ($current | default dict) $value) -}}
+{{-     else -}}
+{{-       $_ := set $data $key $value -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+{{- $data | toJson -}}

@@ -20,8 +20,9 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 {{ $packages := include (printf ".chezmoitemplates/packages-%s.toml" .instance.os_distro) | fromToml -}}
 {{ $section := index $packages "data" "instance" "packages" .instance.os_distro .instance.package_index -}}
-{{ $brew := $section.brew | sortAlpha | uniq -}}
-{{ $cask := $section.cask | sortAlpha | uniq -}}
+{{ $overlays := includeTemplate "overlays-data" . | fromJson -}}
+{{ $brew := concat $section.brew $overlays.brew | sortAlpha | uniq -}}
+{{ $cask := concat $section.cask $overlays.cask | sortAlpha | uniq -}}
 
 brew command-not-found-init
 

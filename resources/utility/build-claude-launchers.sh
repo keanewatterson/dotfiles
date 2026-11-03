@@ -29,8 +29,15 @@ PERSONAL_NAME="$(printf '%s' "${USER:0:1}" | tr '[:lower:]' '[:upper:]')${USER:1
 # slug|Bundle display name
 PROFILES=(
   "${USER}|Claude (${PERSONAL_NAME})"
-  "curewise|Claude (CureWise)"
 )
+
+# Overlay drop-ins add launchers, one "slug|Bundle display name" per line.
+for dropin in "${XDG_CONFIG_HOME:-${HOME}/.config}/claude-launchers"/*; do
+  [ -f "$dropin" ] || continue
+  while IFS= read -r line || [ -n "$line" ]; do
+    [[ -n "$line" && "$line" != \#* ]] && PROFILES+=("$line")
+  done < "$dropin"
+done
 
 # ----------------------------------------------------------------- checks ---
 

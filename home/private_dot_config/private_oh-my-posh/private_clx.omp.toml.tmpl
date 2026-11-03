@@ -180,7 +180,14 @@ console_title_template = '{{.UserName}}@{{.HostName}}:{{.PWD}}'
     type = "gcp"
     foreground = 'foreground'
     background = 'transparent'
-    template = '{{ if .Project }}󱇶 {{ if eq .Project "curewiseai" }}prd{{ else if or (eq .Project "curewisestaging") (eq .Project "curewise-staging") }}stg{{ else if eq .Project "curewise-app-dev" }}dev{{ end }}{{ end }} '
+#{{- /* project labels come from overlay data: omp_gcp_projects */ -}}#
+#{{- $gcp := (includeTemplate "overlays-data" . | fromJson).omp_gcp_projects -}}#
+#{{- $labels := "" -}}#
+#{{- range $i, $project := keys $gcp | sortAlpha -}}#
+#{{-   $labels = printf "%s{{ %sif eq .Project %q }}%s" $labels (ternary "" "else " (eq $i 0)) $project (index $gcp $project) -}}#
+#{{- end -}}#
+#{{- if $labels }}##{{ $labels = printf "%s{{ end }}" $labels }}##{{ end }}#
+    template = '{{ if .Project }}󱇶 #{{ $labels }}#{{ end }} '
     style = 'plain'
 
   [[blocks.segments]]

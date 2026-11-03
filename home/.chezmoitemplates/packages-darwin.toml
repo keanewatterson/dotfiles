@@ -44,8 +44,7 @@ cask = [
   "font-charis",
   "font-gentium",
   "font-jetbrains-mono-nerd-font",
-  "font-meslo-lg-nerd-font",
-  "gcloud-cli"
+  "font-meslo-lg-nerd-font"
 ]
 
 

@@ -1,0 +1,6 @@
+{{- /* available overlays: one per .overlays/<name>.toml.age, as a json list */ -}}
+{{- $names := list -}}
+{{- range glob (joinPath .chezmoi.sourceDir ".overlays/*.toml.age") -}}
+{{-   $names = append $names (base . | trimSuffix ".toml.age") -}}
+{{- end -}}
+{{- $names | toJson -}}

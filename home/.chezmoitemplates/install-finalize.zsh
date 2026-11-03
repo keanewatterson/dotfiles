@@ -11,13 +11,6 @@ log_info "Start finalization"
 log_info "Configure chezmoi repository for ssh protocol"
 git -C {{ .chezmoi.workingTree | quote }} remote set-url origin git@github.com:{{ .instance.user_github_account }}/dotfiles.git
 
-# instance options
-if ! [[ -f "{{ .chezmoi.sourceDir }}/.chezmoidata/instance-options.toml" ]]; then
-    mkdir -p "{{ .chezmoi.sourceDir }}/.chezmoidata"
-    cp "{{ .chezmoi.workingTree }}/resources/chezmoi/instance-options.toml" \
-        "{{ .chezmoi.sourceDir }}/.chezmoidata/instance-options.toml"
-fi
-
 # file clean-up
 paths_rm=("${HOME}/.zsh_history")
 

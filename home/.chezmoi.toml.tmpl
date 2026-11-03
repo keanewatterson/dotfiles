@@ -70,6 +70,12 @@
 
 {{ $enable_system_update := promptBoolOnce . "instance.enable_system_update" "Enable system package installations" true }}
 
+{{ $overlay_choices := includeTemplate "overlay-names" . | fromJson -}}
+{{ $overlays := list -}}
+{{ if $overlay_choices -}}
+{{   $overlays = promptMultichoiceOnce . "instance.overlays" "Overlays" $overlay_choices (list) -}}
+{{ end -}}
+
 umask = 0o077
 
 encryption = "age"
@@ -84,6 +90,7 @@ encryption = "age"
     is_machine_headless = {{ $is_machine_headless }}
     is_machine_virtual = {{ $is_machine_virtual }}
     os_distro = {{ $os_distro | quote }}
+    overlays = {{ $overlays | toJson }}
     package_index = {{ $package_index | quote }}
 
     user_aws_profile = {{ $aws_profile | quote }}
