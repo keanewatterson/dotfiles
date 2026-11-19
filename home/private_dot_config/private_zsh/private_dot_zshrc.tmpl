@@ -352,7 +352,6 @@ alias view='{{ $_editor }} -R'
 
 {{ if eq .chezmoi.os "darwin" }}
 # -- macos
-alias cwd='pwd | pbcopy'
 alias cwd='printf "$PWD" | pbcopy'
 {{ if findExecutable "gcloud" $pathList -}}
 alias gca='gcloud auth login'
