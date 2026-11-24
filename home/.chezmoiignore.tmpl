@@ -30,3 +30,32 @@ Library/LaunchAgents/com.keane.brew-upgrade.plist
 **/*{{ $overlay }}*
 {{   end }}
 {{ end }}
+
+{{/* overlay project dirs: applied only when the overlay is selected and the dir
+     already exists; ancestors with no applied project dir are ignored too, so
+     chezmoi never creates them */}}
+{{ $kept := dict }}
+{{ $ancestors := dict }}
+{{ range $overlay := includeTemplate "overlay-names" . | fromJson }}
+{{   $layer := include (printf ".overlays/%s.toml.age" $overlay) | decrypt | fromToml }}
+{{   $selected := has $overlay ($.instance.overlays | default list) }}
+{{   range $dir := get $layer "project_dirs" | default list }}
+{{     $keep := and $selected (stat (joinPath $.chezmoi.destDir $dir)) }}
+{{     if not $keep }}
+{{ $dir }}
+{{     end }}
+{{     $parent := dir $dir }}
+{{     range until (len (splitList "/" $dir)) }}
+{{       if ne $parent "." }}
+{{         $_ := set $ancestors $parent true }}
+{{         if $keep }}{{ $_ := set $kept $parent true }}{{ end }}
+{{         $parent = dir $parent }}
+{{       end }}
+{{     end }}
+{{   end }}
+{{ end }}
+{{ range $a, $_ := $ancestors }}
+{{   if not (hasKey $kept $a) }}
+{{ $a }}
+{{   end }}
+{{ end }}
