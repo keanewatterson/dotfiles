@@ -3,7 +3,7 @@ iss() {
   emulate -L zsh
   setopt extended_glob null_glob
 
-  local base="${CS_LINEAR_DIR:-${HOME}/Projects/issues}"
+  local base="${CW_LINEAR_DIR:-${CW_PROJECT_DIR}}"
   local archive="${base}/archive"
   local target="$base"
 

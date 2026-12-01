@@ -314,7 +314,6 @@ alias chx='chmod -R u=rwX,go='
 alias cl='cdl -l'
 alias cs='cdl -s'
 alias ct='cdl -t'
-alias ctp='uvx --with copier-template-extensions copier copy --trust "git@github.com:{{ .instance.user_github_account }}/template-agent-project.git"'
 alias cz='chezmoi'
 alias cza='chezmoi apply'
 alias czh={{ printf "cdl -s %q" .chezmoi.workingTree | quote }}
