@@ -4,7 +4,7 @@ iss() {
   setopt extended_glob null_glob
 
   local base="${CW_LINEAR_DIR:-${CW_PROJECT_DIR}}"
-  local archive="${base}/archive"
+  local archive="${base}/_archive"
   local target="$base"
 
   if (( $# > 1 )); then

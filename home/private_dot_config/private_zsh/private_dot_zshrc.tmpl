@@ -427,6 +427,8 @@ alias dps='docker ps -a'
 alias dst='docker stats --no-stream'
 alias duns='rg dock /etc/sub*'
 
+export path=($path ${HOME}/.docker/bin)
+
 fpath=(${HOME}/.docker/completions $fpath)
 autoload -Uz compinit
 (( ${+_comps[docker]} )) || compinit
