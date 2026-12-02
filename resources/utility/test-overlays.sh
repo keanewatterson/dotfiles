@@ -97,6 +97,41 @@ for combo in "${combos[@]}"; do
   else
     grep -q 'cask "gcloud-cli"' <<< "$packages" && fail "no gcloud-cli cask" || pass "no gcloud-cli cask"
   fi
+
+  # app profiles: profile functions everywhere, CureWise Codex profile only with curewise
+  for fn in cllp cxlp cxp; do
+    ZDOTDIR="$zdotdir" zsh -i -c "whence -w ${fn}" 2>/dev/null | grep -q ': function$' \
+      && pass "function ${fn} defined" || fail "function ${fn} defined"
+  done
+
+  launchers="$(chezmoi execute-template --source "$checkout" --config "$cfg" \
+    < "${checkout}/home/.chezmoiscripts/darwin/run_onchange_after_60-build-app-launchers.zsh.tmpl")"
+  codex_files=(
+    .config/codex-launchers/curewise
+    .codex-profiles/curewise/codex/config.toml
+    .codex-profiles/curewise/codex/AGENTS.md
+  )
+  if [[ "/${combo}/" == */curewise/* ]]; then
+    for f in "${codex_files[@]}"; do
+      grep -qx "$f" <<< "$managed" && pass "managed ${f}" || fail "managed ${f}"
+    done
+    if [ -d "${HOME}/Projects/CureWise" ]; then
+      grep -qx 'Projects/CureWise/.mise.toml' <<< "$managed" \
+        && pass "managed Projects/CureWise/.mise.toml" || fail "managed Projects/CureWise/.mise.toml"
+    fi
+    grep -q '^# codex drop-in hash:' <<< "$launchers" \
+      && pass "launcher script tracks codex drop-in" || fail "launcher script tracks codex drop-in"
+  else
+    for d in .config/codex-launchers .codex-profiles; do
+      grep -q "^${d}" <<< "$managed" && fail "${d} not managed" || pass "${d} not managed"
+    done
+    grep -q '^# codex drop-in hash:' <<< "$launchers" \
+      && fail "launcher script ignores codex drop-in" || pass "launcher script ignores codex drop-in"
+  fi
+  if [[ -z "$combo" ]]; then
+    grep -q '^\.config/claude-launchers' <<< "$managed" \
+      && fail ".config/claude-launchers not managed" || pass ".config/claude-launchers not managed"
+  fi
 done
 
 echo

@@ -31,6 +31,24 @@ Library/LaunchAgents/com.keane.brew-upgrade.plist
 {{   end }}
 {{ end }}
 
+{{/* dirs that only hold overlay files: ignored unless a selected overlay's name
+     appears in one of their entries, so chezmoi never creates them empty */}}
+{{ $overlay_only_dirs := dict
+     ".config/claude-launchers" "private_dot_config/claude-launchers"
+     ".config/codex-launchers"  "private_dot_config/codex-launchers"
+     ".codex-profiles"          "private_dot_codex-profiles" }}
+{{ range $target, $source := $overlay_only_dirs }}
+{{   $used := false }}
+{{   range $entry := glob (joinPath $.chezmoi.sourceDir $source "*") }}
+{{     range $overlay := $.instance.overlays | default list }}
+{{       if contains $overlay (base $entry) }}{{ $used = true }}{{ end }}
+{{     end }}
+{{   end }}
+{{   if not $used }}
+{{ $target }}
+{{   end }}
+{{ end }}
+
 {{/* overlay project dirs: applied only when the overlay is selected and the dir
      already exists; ancestors with no applied project dir are ignored too, so
      chezmoi never creates them */}}
@@ -41,7 +59,9 @@ Library/LaunchAgents/com.keane.brew-upgrade.plist
 {{   $selected := has $overlay ($.instance.overlays | default list) }}
 {{   range $dir := get $layer "project_dirs" | default list }}
 {{     $keep := and $selected (stat (joinPath $.chezmoi.destDir $dir)) }}
-{{     if not $keep }}
+{{     if $keep }}
+{{       $_ := set $kept $dir true }}
+{{     else }}
 {{ $dir }}
 {{     end }}
 {{     $parent := dir $dir }}

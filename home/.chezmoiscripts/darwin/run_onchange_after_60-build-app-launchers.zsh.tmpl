@@ -1,0 +1,24 @@
+#!/bin/zsh
+
+set -euo pipefail
+
+{{ template "util-log.sh" . }}
+
+{{- $builder := joinPath .chezmoi.workingTree "resources/utility/build-app-launchers.sh" }}
+{{- $overlays := .instance.overlays | default list }}
+
+# Rebuilds when the builder, the overlay selection or a selected drop-in changes.
+# builder hash: {{ include $builder | sha256sum }}
+# overlays: {{ $overlays | toJson }}
+{{- range $kind := list "claude" "codex" }}
+{{-   range $dropin := glob (joinPath $.chezmoi.sourceDir (printf "private_dot_config/%s-launchers/*" $kind)) }}
+{{-     range $overlay := $overlays }}
+{{-       if contains $overlay (base $dropin) }}
+# {{ $kind }} drop-in hash: {{ include $dropin | decrypt | sha256sum }}
+{{-       end }}
+{{-     end }}
+{{-   end }}
+{{- end }}
+
+log_info "Building app launchers"
+/bin/bash {{ $builder | quote }}

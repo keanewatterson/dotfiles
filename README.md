@@ -30,7 +30,9 @@ An overlay `<name>` consists of:
 | Drop-in target                         | Loaded by                     |
 |----------------------------------------|-------------------------------|
 | `~/.config/zsh/conf.d/<name>.zsh`      | `.zshrc`                      |
-| `~/.config/claude-launchers/<name>`    | `build-claude-launchers.sh`   |
+| `~/.config/claude-launchers/<name>`    | `build-app-launchers.sh`      |
+| `~/.config/codex-launchers/<name>`     | `build-app-launchers.sh`      |
+| `~/.codex-profiles/<name>/codex/`      | Codex (`CODEX_HOME`)          |
 | `~/.local/share/raycast/scripts/launch-<name>.sh` | Raycast            |
 
 ```sh
@@ -42,6 +44,30 @@ chezmoi add --encrypt ~/.config/zsh/conf.d/<name>.zsh
 chezmoi edit ~/.config/zsh/conf.d/<name>.zsh
 ```
 
+
+## App profiles
+
+Claude.app and ChatGPT.app (Codex) run one instance per account profile, each
+with its own config and desktop app state. `resources/utility/build-app-launchers.sh`
+builds a thin launcher bundle in `~/Applications` per profile and removes
+launchers whose drop-in line is gone; on macOS `chezmoi apply` reruns it when the
+builder, the overlay selection or a selected drop-in changes. Drop-in lines are
+`slug|Bundle display name`.
+
+| App     | Personal                         | Profile `<slug>`                                     |
+|---------|----------------------------------|------------------------------------------------------|
+| Claude  | `Claude (<User>).app`            | `~/.claude/<slug>/{claude-code,app}`                 |
+| Codex   | plain ChatGPT.app, `~/.codex`    | `~/.codex-profiles/<slug>/{codex,app}`               |
+
+Codex launchers set `CODEX_HOME` and `CODEX_ELECTRON_USER_DATA_PATH`; the app
+reads its user data path from the latter, not from `--user-data-dir`. Never
+export `CODEX_HOME` globally: plain ChatGPT.app loads the login shell
+environment and would pick it up.
+
+From a shell, `cllp [slug]` and `cxlp [slug]` open the desktop apps, and
+`cxp <slug> [args]` runs the Codex CLI with a profile. An overlay's encrypted
+`.mise.toml` in its project folder can set `CODEX_HOME` (or `CLAUDE_CONFIG_DIR`)
+so the CLIs switch profile by folder; `cxlp` without a slug follows `CODEX_HOME`.
 
 ## Portable paths
 

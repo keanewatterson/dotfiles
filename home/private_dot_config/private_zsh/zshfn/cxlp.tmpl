@@ -1,0 +1,36 @@
+{{ if eq .chezmoi.os "darwin" }}
+# cxlp [profile]: open the Codex desktop app (ChatGPT.app) for a profile under
+# ~/.codex-profiles. Without one, use the profile CODEX_HOME points into (set
+# by mise inside a profile's project folders), else the personal app.
+cxlp() {
+  local profile="$1"
+  local root="${HOME}/.codex-profiles"
+  local app="/Applications/ChatGPT.app"
+
+  if [[ -z "$profile" && "$CODEX_HOME" == "${root}/"*/codex ]]; then
+    profile="${${CODEX_HOME#${root}/}%/codex}"
+  fi
+
+  if [[ -z "$profile" ]]; then
+    /usr/bin/open -a "$app"
+    return
+  fi
+
+  case "$profile" in
+    *[!a-zA-Z0-9_-]*)
+      print -u2 "Usage: $0 [profile: letters, numbers, underscores, hyphens]"
+      return 1
+      ;;
+  esac
+  if [[ ! -d "${root}/${profile}/codex" ]]; then
+    print -u2 "$0: no Codex profile at ${root}/${profile}/codex"
+    return 1
+  fi
+
+  /usr/bin/open -n \
+    --env "CODEX_HOME=${root}/${profile}/codex" \
+    --env "CODEX_ELECTRON_USER_DATA_PATH=${root}/${profile}/app" \
+    "$app" \
+    --args "--user-data-dir=${root}/${profile}/app"
+}
+{{- end }}
