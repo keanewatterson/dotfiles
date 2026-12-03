@@ -315,7 +315,7 @@ alias czs='chezmoi status'
 alias eg='env | grep -i'
 {{ $_fd := ((findOneExecutable (list "fd" "fdfind") $pathList) | base | trimPrefix ".") | default "" -}}
 {{ if ne $_fd "" -}}
-alias fd='{{ $_fd }} --hidden --one-file-system'
+alias fd='{{ $_fd }} --hidden --one-file-system --no-ignore-vcs'
 {{ end -}}
 alias grep='grep --color=auto'
 alias h='atuin history list | tail -20'
