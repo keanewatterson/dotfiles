@@ -5,7 +5,7 @@
 # Each bundle is a thin wrapper: it execs `open -n` against the real app with
 # the settings that move both of the app's state surfaces into a profile.
 #
-#   Claude: ~/.claude/<slug>/
+#   Claude: ~/.claude-profiles/<slug>/
 #     CLAUDE_CONFIG_DIR             -> claude-code
 #         Claude Code surface: CLAUDE.md, skills, plugins, settings.json,
 #         MCP servers, .claude.json, credentials.
@@ -25,8 +25,10 @@
 #
 # These are independent surfaces. Setting only one leaves the other shared.
 #
-# Claude always gets a personal launcher. Codex does not: plain ChatGPT.app is
-# the personal profile (~/.codex, ~/Library/Application Support/Codex).
+# Neither app gets a personal launcher. The plain apps are the personal
+# profiles:
+#   Claude.app:  ~/.claude, ~/.claude.json, ~/Library/Application Support/Claude
+#   ChatGPT.app: ~/.codex, ~/Library/Application Support/Codex
 #
 # Overlay drop-ins add launchers, one "slug|Bundle display name" per line:
 #   ~/.config/claude-launchers/<overlay>
@@ -41,7 +43,6 @@ CLAUDE_APP="${CLAUDE_APP:-/Applications/Claude.app}"
 CODEX_APP="${CODEX_APP:-/Applications/ChatGPT.app}"
 DEST="${APP_LAUNCHER_DIR:-${HOME}/Applications}"
 DROPIN_ROOT="${XDG_CONFIG_HOME:-${HOME}/.config}"
-PERSONAL_NAME="$(printf '%s' "${USER:0:1}" | tr '[:lower:]' '[:upper:]')${USER:1}"
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 # APP_LAUNCHER_REGISTER=0 skips LaunchServices registration and the Dock
 # restart, e.g. when building into a scratch directory.
@@ -50,7 +51,7 @@ register() { [ "$REGISTER" = 0 ] || "$LSREGISTER" "$@"; }
 
 # app kind -> settings
 app_path()      { case "$1" in claude) echo "$CLAUDE_APP" ;; codex) echo "$CODEX_APP" ;; esac; }
-profile_root()  { case "$1" in claude) echo "${HOME}/.claude" ;; codex) echo "${HOME}/.codex-profiles" ;; esac; }
+profile_root()  { echo "${HOME}/.$1-profiles"; }
 config_subdir() { case "$1" in claude) echo "claude-code" ;; codex) echo "codex" ;; esac; }
 bundle_prefix() { echo "local.${USER}.$1-launcher"; }
 
@@ -64,9 +65,9 @@ launch_script() {
       cat <<EOF
 #!/bin/sh
 exec /usr/bin/open -n \\
-  --env "CLAUDE_CONFIG_DIR=\${HOME}/.claude/${slug}/claude-code" \\
+  --env "CLAUDE_CONFIG_DIR=\${HOME}/.claude-profiles/${slug}/claude-code" \\
   "${app}" \\
-  --args "--user-data-dir=\${HOME}/.claude/${slug}/app"
+  --args "--user-data-dir=\${HOME}/.claude-profiles/${slug}/app"
 EOF
       ;;
     codex)
@@ -97,7 +98,7 @@ icon_of() {
 # ----------------------------------------------------------- collect ------
 
 # "kind|slug|Bundle display name"
-ENTRIES=("claude|${USER}|Claude (${PERSONAL_NAME})")
+ENTRIES=()
 
 for kind in claude codex; do
   for dropin in "${DROPIN_ROOT}/${kind}-launchers"/*; do
@@ -113,7 +114,7 @@ mkdir -p "$DEST"
 # ------------------------------------------------------------- build ------
 
 BUILT=()
-for entry in "${ENTRIES[@]}"; do
+for entry in ${ENTRIES[@]+"${ENTRIES[@]}"}; do
   IFS='|' read -r kind slug name <<< "$entry"
 
   case "$slug" in
@@ -209,7 +210,7 @@ done
 # ------------------------------------------------------------ verify ------
 
 echo "Built:"
-for entry in "${ENTRIES[@]}"; do
+for entry in ${ENTRIES[@]+"${ENTRIES[@]}"}; do
   IFS='|' read -r kind slug name <<< "$entry"
   profile="$(profile_root "$kind")/$slug"
   [ -d "$DEST/$name.app" ] || continue

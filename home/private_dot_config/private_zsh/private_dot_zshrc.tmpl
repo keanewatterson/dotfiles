@@ -194,14 +194,6 @@ source /opt/homebrew/opt/zsh-fast-syntax-highlighting/share/zsh-fast-syntax-high
 {{- end }}
 
 
-# -- claude
-{{ if findExecutable "claude" $pathList -}}
-export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-${HOME}/.claude/${USER}/claude-code}"
-{{- else -}}
-# -- none
-{{- end }}
-
-
 # -- fzf
 {{ if findExecutable "fzf" $pathList -}}
 _fzf_init="${XDG_CACHE_HOME}/fzf/fzf_init.zsh"

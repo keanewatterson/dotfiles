@@ -4,15 +4,30 @@
 
 {{ if findExecutable "claude" $pathList }}
 
+# clsc [profile]: point this shell's Claude Code CLI at a profile under
+# ~/.claude-profiles. Without one, unset CLAUDE_CONFIG_DIR: the personal
+# profile in ~/.claude.
 clsc() {
-    local profile="${1:-${USER}}"
+    local profile="$1"
+    local root="${HOME}/.claude-profiles"
+
+    if [[ -z "$profile" ]]; then
+        unset CLAUDE_CONFIG_DIR
+        echo "CLAUDE_CONFIG_DIR unset: personal profile (~/.claude)"
+        return
+    fi
+
     case "$profile" in
-        ''|*[!a-zA-Z0-9_-]*)
+        *[!a-zA-Z0-9_-]*)
             print -u2 "Usage: $0 [profile: letters, numbers, underscores, hyphens]"
             return 1
             ;;
     esac
-    export CLAUDE_CONFIG_DIR="${HOME}/.claude/${profile}/claude-code"
+    if [[ ! -d "${root}/${profile}/claude-code" ]]; then
+        print -u2 "$0: no Claude profile at ${root}/${profile}/claude-code"
+        return 1
+    fi
+    export CLAUDE_CONFIG_DIR="${root}/${profile}/claude-code"
 
     echo "CLAUDE_CONFIG_DIR set to: $CLAUDE_CONFIG_DIR"
 }

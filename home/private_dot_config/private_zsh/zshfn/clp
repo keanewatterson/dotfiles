@@ -1,0 +1,21 @@
+# clp <profile> [claude args...]: run the Claude Code CLI with a profile under
+# ~/.claude-profiles, wherever you are. Inside a profile's project folders mise
+# already sets CLAUDE_CONFIG_DIR, so plain `claude` is enough there.
+clp() {
+  local profile="$1"
+  local dir="${HOME}/.claude-profiles/${profile}/claude-code"
+
+  case "$profile" in
+    ''|*[!a-zA-Z0-9_-]*)
+      print -u2 "Usage: $0 <profile> [claude args...]"
+      return 1
+      ;;
+  esac
+  if [[ ! -d "$dir" ]]; then
+    print -u2 "$0: no Claude profile at ${dir}"
+    return 1
+  fi
+
+  shift
+  CLAUDE_CONFIG_DIR="$dir" claude "$@"
+}

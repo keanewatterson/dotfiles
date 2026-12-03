@@ -33,6 +33,7 @@ An overlay `<name>` consists of:
 | `~/.config/claude-launchers/<name>`    | `build-app-launchers.sh`      |
 | `~/.config/codex-launchers/<name>`     | `build-app-launchers.sh`      |
 | `~/.codex-profiles/<name>/codex/`      | Codex (`CODEX_HOME`)          |
+| `~/Projects/<Name>/.mise.toml`         | mise: `CLAUDE_CONFIG_DIR`, `CODEX_HOME` by folder |
 | `~/.local/share/raycast/scripts/launch-<name>.sh` | Raycast            |
 
 ```sh
@@ -54,20 +55,26 @@ launchers whose drop-in line is gone; on macOS `chezmoi apply` reruns it when th
 builder, the overlay selection or a selected drop-in changes. Drop-in lines are
 `slug|Bundle display name`.
 
-| App     | Personal                         | Profile `<slug>`                                     |
-|---------|----------------------------------|------------------------------------------------------|
-| Claude  | `Claude (<User>).app`            | `~/.claude/<slug>/{claude-code,app}`                 |
-| Codex   | plain ChatGPT.app, `~/.codex`    | `~/.codex-profiles/<slug>/{codex,app}`               |
+| App    | Personal                                        | Profile `<slug>`                              |
+|--------|-------------------------------------------------|-----------------------------------------------|
+| Claude | plain Claude.app, `~/.claude`, `~/.claude.json` | `~/.claude-profiles/<slug>/{claude-code,app}` |
+| Codex  | plain ChatGPT.app, `~/.codex`                   | `~/.codex-profiles/<slug>/{codex,app}`        |
 
+The plain apps and CLIs are the personal profile; only other profiles get
+launchers. Claude launchers set `CLAUDE_CONFIG_DIR` and `--user-data-dir`.
 Codex launchers set `CODEX_HOME` and `CODEX_ELECTRON_USER_DATA_PATH`; the app
 reads its user data path from the latter, not from `--user-data-dir`. Never
-export `CODEX_HOME` globally: plain ChatGPT.app loads the login shell
-environment and would pick it up.
+export `CLAUDE_CONFIG_DIR` or `CODEX_HOME` globally: the plain apps load the
+login shell environment and would pick them up.
 
 From a shell, `cllp [slug]` and `cxlp [slug]` open the desktop apps, and
-`cxp <slug> [args]` runs the Codex CLI with a profile. An overlay's encrypted
-`.mise.toml` in its project folder can set `CODEX_HOME` (or `CLAUDE_CONFIG_DIR`)
-so the CLIs switch profile by folder; `cxlp` without a slug follows `CODEX_HOME`.
+`clp <slug> [args]` and `cxp <slug> [args]` run the CLIs with a profile;
+`clsc [slug]` points the current shell at one. An overlay's encrypted
+`.mise.toml` in its project folder sets `CLAUDE_CONFIG_DIR` and `CODEX_HOME` so
+the CLIs switch profile by folder; `cllp` and `cxlp` without a slug follow them.
+
+`resources/utility/migrate-claude-profiles.sh` moved the old layout, where every
+Claude profile including personal lived in `~/.claude/<slug>/`, to this one.
 
 ## Portable paths
 

@@ -1,17 +1,35 @@
 {{ if eq .chezmoi.os "darwin" }}
+# cllp [profile]: open Claude.app for a profile under ~/.claude-profiles.
+# Without one, use the profile CLAUDE_CONFIG_DIR points into (set by mise
+# inside a profile's project folders), else the personal app.
 cllp() {
-  local profile="${1:-${USER}}"
+  local profile="$1"
+  local root="${HOME}/.claude-profiles"
+  local app="/Applications/Claude.app"
+
+  if [[ -z "$profile" && "$CLAUDE_CONFIG_DIR" == "${root}/"*/claude-code ]]; then
+    profile="${${CLAUDE_CONFIG_DIR#${root}/}%/claude-code}"
+  fi
+
+  if [[ -z "$profile" ]]; then
+    /usr/bin/open -a "$app"
+    return
+  fi
 
   case "$profile" in
-    ''|*[!a-zA-Z0-9_-]*)
+    *[!a-zA-Z0-9_-]*)
       print -u2 "Usage: $0 [profile: letters, numbers, underscores, hyphens]"
       return 1
       ;;
   esac
+  if [[ ! -d "${root}/${profile}/claude-code" ]]; then
+    print -u2 "$0: no Claude profile at ${root}/${profile}/claude-code"
+    return 1
+  fi
 
   /usr/bin/open -n \
-    --env "CLAUDE_CONFIG_DIR=${HOME}/.claude/${profile}/claude-code" \
-    "/Applications/Claude.app" \
-    --args "--user-data-dir=${HOME}/.claude/${profile}/app"
+    --env "CLAUDE_CONFIG_DIR=${root}/${profile}/claude-code" \
+    "$app" \
+    --args "--user-data-dir=${root}/${profile}/app"
 }
 {{- end }}

@@ -99,7 +99,7 @@ for combo in "${combos[@]}"; do
   fi
 
   # app profiles: profile functions everywhere, CureWise Codex profile only with curewise
-  for fn in cllp cxlp cxp; do
+  for fn in cllp clp clsc cxlp cxp; do
     ZDOTDIR="$zdotdir" zsh -i -c "whence -w ${fn}" 2>/dev/null | grep -q ': function$' \
       && pass "function ${fn} defined" || fail "function ${fn} defined"
   done
@@ -131,6 +131,29 @@ for combo in "${combos[@]}"; do
   if [[ -z "$combo" ]]; then
     grep -q '^\.config/claude-launchers' <<< "$managed" \
       && fail ".config/claude-launchers not managed" || pass ".config/claude-launchers not managed"
+  fi
+
+  # the personal Claude profile is the default: nothing exports CLAUDE_CONFIG_DIR
+  grep -q 'CLAUDE_CONFIG_DIR=' "${zdotdir}/.zshrc" \
+    && fail ".zshrc leaves CLAUDE_CONFIG_DIR unset" || pass ".zshrc leaves CLAUDE_CONFIG_DIR unset"
+
+  # build launchers into the sandbox from the rendered drop-ins
+  if [ -d /Applications/Claude.app ] && [ -d /Applications/ChatGPT.app ]; then
+    apps="${out}/${name}-apps"
+    rm -rf "$apps"
+    HOME="${out}/${name}" XDG_CONFIG_HOME="${out}/${name}/.config" \
+      APP_LAUNCHER_DIR="$apps" APP_LAUNCHER_REGISTER=0 \
+      /bin/bash "${checkout}/resources/utility/build-app-launchers.sh" > "${out}/${name}-apps.log" 2>&1 \
+      && pass "build-app-launchers.sh runs" || fail "build-app-launchers.sh runs (${out}/${name}-apps.log)"
+    personal="$(find "$apps" -maxdepth 1 -name 'Claude (*' ! -name 'Claude (CureWise).app' 2>/dev/null)"
+    [ -z "$personal" ] && pass "no personal Claude launcher" || fail "no personal Claude launcher: ${personal}"
+    if [[ "/${combo}/" == */curewise/* ]]; then
+      grep -q '/\.claude-profiles/curewise/claude-code' "${apps}/Claude (CureWise).app/Contents/MacOS/launch" 2>/dev/null \
+        && pass "Claude (CureWise) uses ~/.claude-profiles" || fail "Claude (CureWise) uses ~/.claude-profiles"
+      [ -d "${apps}/Codex (CureWise).app" ] && pass "Codex (CureWise) built" || fail "Codex (CureWise) built"
+    else
+      [ -z "$(ls -A "$apps" 2>/dev/null)" ] && pass "no launchers built" || fail "no launchers built"
+    fi
   fi
 done
 
